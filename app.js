@@ -1,14 +1,14 @@
 const express = require('express');
 const app = express();
-const port = 3000; 
+const port = 3000;
 
 app.use(express.json());
 
 let books = [
     {
-    id: 1,
-    title: 'cien años de soledad',
-    author: 'gabriel garcia marquez'
+        id: 1,
+        title: 'cien años de soledad',
+        author: 'gabriel garcia marquez'
     },
     {
         id: 2,
@@ -16,12 +16,12 @@ let books = [
         author: 'Miguel de Cervantes'
     }
 ];
-app.get('/api/books', (req,res) =>{
+app.get('/api/books', (req, res) => {
     res.json(books);
 });
 
 //optener libro por id
-app.get('/api/books/:id', (req,res) =>{
+app.get('/api/books/:id', (req, res) => {
     const id = parseInt(req.params.id);
 
     const book = books.find(b => b.id === id);
@@ -35,27 +35,74 @@ app.get('/api/books/:id', (req,res) =>{
     res.json(book);
 });
 
-//crear un nuevo libro
-app.post('api/books',(req,res) =>{
-    if (!title || !autor){
+// crear un nuevo libro
+app.post('/api/books', (req, res) => {
+
+const { title, author } = req.body;
+
+    if (!title || !author) {
         return res.status(400).json({
-            message: 'Datos oblugatorios'
+            message: 'Datos obligatorios'
         });
     }
 
     const newBook = {
-        id: books.length > 0 ?books[books.length - 1].id + 1 : 1,
+        id: books.length > 0 ? books[books.length - 1].id + 1 : 1,
         title,
         author
     };
 
-    book
-})
+    books.push(newBook);
 
-app.get('/',(req, res)=> {
+    res.status(201).json(newBook);
+});
+
+
+app.get('/', (req, res) => {
     res.send('Hola a todos!');
 });
 
 app.listen(port, () => {
     console.log(`Servidor corriendo en http://localhost:${port}`);
 });
+
+//actualizar un libro ya existente 
+app.put('/api/books/:id', (req, res) => {
+    const id = parseInt(req.params.id);
+    
+    const { title, author } = req.body;
+
+    const book = books.find(b => b.id === id);
+
+    if (!book) {
+        return res.status(404).json({
+            message: 'No enconrado'
+        });
+    }
+
+    book.title = title;
+    book.author = author;
+
+    res.json(book);
+});
+
+//eliminar un libro 
+app.delete('/api/books/:id', (req, res) => {
+    const id = parseInt(req.params.id);
+
+    const index = books.findIndex(b => b.id === id);
+
+    if(index === -1) {
+        return res.status(404).json({
+            message:'no encontrado'
+        });
+    }
+
+    books.splice(index, 1);
+
+    res.json({
+        message: 'eliminado'
+    });
+});
+
+
